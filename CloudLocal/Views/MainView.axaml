@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:CloudLocal.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="700"
+             x:Class="CloudLocal.Views.MainView"
+             x:DataType="vm:MainViewModel">
+
+  <Grid ColumnDefinitions="240,*">
+    <!-- Sidebar -->
+    <Border Grid.Column="0" Background="#1e1e2e" Padding="0">
+      <DockPanel>
+        <!-- Device info header -->
+        <Border DockPanel.Dock="Top" Padding="20,24,20,20" Background="#181825">
+          <StackPanel Spacing="4">
+            <TextBlock Text="☁ CloudLocal" FontSize="20" FontWeight="Bold" Foreground="#cdd6f4"/>
+            <TextBlock Text="{Binding DeviceName}" FontSize="13" Foreground="#a6adc8"/>
+            <TextBlock Text="{Binding DeviceIp}" FontSize="12" Foreground="#6c7086" FontFamily="Consolas"/>
+          </StackPanel>
+        </Border>
+
+        <!-- Status bar at bottom -->
+        <Border DockPanel.Dock="Bottom" Padding="16,12" Background="#11111b">
+          <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="#a6adc8"
+                     TextTrimming="CharacterEllipsis"/>
+        </Border>
+
+        <!-- Nav buttons -->
+        <ListBox SelectedIndex="{Binding SelectedNavIndex}"
+                 Background="Transparent" Padding="8,12">
+          <ListBox.Styles>
+            <Style Selector="ListBoxItem">
+              <Setter Property="Padding" Value="16,12"/>
+              <Setter Property="Margin" Value="4,2"/>
+              <Setter Property="CornerRadius" Value="8"/>
+              <Setter Property="Foreground" Value="#cdd6f4"/>
+              <Setter Property="FontSize" Value="14"/>
+            </Style>
+            <Style Selector="ListBoxItem:selected">
+              <Setter Property="Background" Value="#313244"/>
+            </Style>
+            <Style Selector="ListBoxItem:pointerover">
+              <Setter Property="Background" Value="#2a2a3c"/>
+            </Style>
+          </ListBox.Styles>
+
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Text="📡" FontSize="16"/>
+              <TextBlock Text="Devices" VerticalAlignment="Center"/>
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Text="📁" FontSize="16"/>
+              <TextBlock Text="My Files" VerticalAlignment="Center"/>
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Text="🔄" FontSize="16"/>
+              <TextBlock Text="Transfers" VerticalAlignment="Center"/>
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Text="📊" FontSize="16"/>
+              <TextBlock Text="Stats" VerticalAlignment="Center"/>
+            </StackPanel>
+          </ListBoxItem>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <!-- Content area -->
+    <Border Grid.Column="1" Background="#11111b">
+      <ContentControl Content="{Binding CurrentPage}" Margin="0"/>
+    </Border>
+  </Grid>
+</UserControl>

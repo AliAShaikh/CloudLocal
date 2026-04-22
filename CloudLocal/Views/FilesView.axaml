@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:CloudLocal.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="CloudLocal.Views.FilesView"
+             x:DataType="vm:FilesViewModel">
+
+  <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="32,28">
+    <!-- Header -->
+    <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,16">
+      <TextBlock Text="My Files" FontSize="26" FontWeight="Bold" Foreground="#cdd6f4"/>
+      <TextBlock Text="Index files and directories to share on the network" FontSize="13" Foreground="#6c7086"/>
+    </StackPanel>
+
+    <!-- Index controls -->
+    <Border Grid.Row="1" Background="#1e1e2e" CornerRadius="12" Padding="20,16" Margin="0,0,0,12">
+      <StackPanel Spacing="10">
+        <TextBlock Text="Add to Index" FontSize="14" FontWeight="SemiBold" Foreground="#cdd6f4"/>
+        <TextBox Text="{Binding IndexPath}" Watermark="Enter file or directory path…"
+                 Background="#181825" Foreground="#cdd6f4" CornerRadius="8" Padding="12,10"
+                 FontFamily="Consolas" FontSize="13"/>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="Index File" Command="{Binding IndexFileCommand}"
+                  Padding="14,8" CornerRadius="8" Background="#89b4fa" Foreground="#1e1e2e"
+                  FontWeight="SemiBold"/>
+          <Button Content="Index Directory" Command="{Binding IndexDirectoryCommand}"
+                  Padding="14,8" CornerRadius="8" Background="#a6e3a1" Foreground="#1e1e2e"
+                  FontWeight="SemiBold"/>
+          <Button Content="Refresh" Command="{Binding RefreshCommand}"
+                  Padding="14,8" CornerRadius="8" Background="#45475a" Foreground="#cdd6f4"/>
+          <Button Content="Remove Selected" Command="{Binding RemoveFileCommand}"
+                  Padding="14,8" CornerRadius="8" Background="#f38ba8" Foreground="#1e1e2e"
+                  FontWeight="SemiBold"/>
+        </StackPanel>
+        <TextBlock Text="{Binding IndexStatus}" FontSize="12" Foreground="#a6adc8"/>
+      </StackPanel>
+    </Border>
+
+    <!-- Category filter -->
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6" Margin="0,0,0,12">
+      <Button Content="All" Command="{Binding FilterByCategoryCommand}" CommandParameter="all"
+              Padding="12,6" CornerRadius="6" Background="#313244" Foreground="#cdd6f4" FontSize="12"/>
+      <Button Content="Image" Command="{Binding FilterByCategoryCommand}" CommandParameter="image"
+              Padding="12,6" CornerRadius="6" Background="#313244" Foreground="#cdd6f4" FontSize="12"/>
+      <Button Content="Video" Command="{Binding FilterByCategoryCommand}" CommandParameter="video"
+              Padding="12,6" CornerRadius="6" Background="#313244" Foreground="#cdd6f4" FontSize="12"/>
+      <Button Content="Audio" Command="{Binding FilterByCategoryCommand}" CommandParameter="audio"
+              Padding="12,6" CornerRadius="6" Background="#313244" Foreground="#cdd6f4" FontSize="12"/>
+      <Button Content="Document" Command="{Binding FilterByCategoryCommand}" CommandParameter="document"
+              Padding="12,6" CornerRadius="6" Background="#313244" Foreground="#cdd6f4" FontSize="12"/>
+      <Button Content="Archive" Command="{Binding FilterByCategoryCommand}" CommandParameter="archive"
+              Padding="12,6" CornerRadius="6" Background="#313244" Foreground="#cdd6f4" FontSize="12"/>
+    </StackPanel>
+
+    <!-- File list -->
+    <Border Grid.Row="3" Background="#1e1e2e" CornerRadius="12" Padding="4">
+      <DataGrid ItemsSource="{Binding Files}"
+                SelectedItem="{Binding SelectedFile}"
+                AutoGenerateColumns="False"
+                IsReadOnly="True"
+                Background="Transparent"
+                RowBackground="#1e1e2e"
+                AlternatingRowBackground="#181825"
+                HeadersVisibility="Column"
+                GridLinesVisibility="None"
+                BorderThickness="0"
+                CanUserResizeColumns="True">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Name" Binding="{Binding FileName}" Width="*"/>
+          <DataGridTextColumn Header="Size" Binding="{Binding SizeDisplay}" Width="100"/>
+          <DataGridTextColumn Header="Type" Binding="{Binding Category}" Width="90"/>
+          <DataGridTextColumn Header="MIME" Binding="{Binding MimeType}" Width="160"/>
+          <DataGridTextColumn Header="Indexed" Binding="{Binding IndexedAt}" Width="140"/>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:CloudLocal.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="CloudLocal.Views.DevicesView"
+             x:DataType="vm:DevicesViewModel">
+
+  <Grid RowDefinitions="Auto,*,Auto" Margin="32,28">
+    <!-- Header -->
+    <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,20">
+      <TextBlock Text="Devices" FontSize="26" FontWeight="Bold" Foreground="#cdd6f4"/>
+      <TextBlock Text="Devices discovered on your local network" FontSize="13" Foreground="#6c7086"/>
+    </StackPanel>
+
+    <!-- Device list -->
+    <Border Grid.Row="1" Background="#1e1e2e" CornerRadius="12" Padding="4">
+      <ListBox ItemsSource="{Binding Devices}"
+               SelectedItem="{Binding SelectedDevice}"
+               Background="Transparent">
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="Margin" Value="4,2"/>
+            <Setter Property="CornerRadius" Value="8"/>
+          </Style>
+          <Style Selector="ListBoxItem:selected">
+            <Setter Property="Background" Value="#313244"/>
+          </Style>
+        </ListBox.Styles>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:DeviceItemViewModel">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                <TextBlock Text="💻" FontSize="28"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="2">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="#cdd6f4"/>
+                  <Border IsVisible="{Binding IsLocal}" Background="#a6e3a1" CornerRadius="4"
+                          Padding="6,2">
+                    <TextBlock Text="LOCAL" FontSize="10" FontWeight="Bold" Foreground="#1e1e2e"/>
+                  </Border>
+                </StackPanel>
+                <TextBlock FontSize="12" Foreground="#6c7086" FontFamily="Consolas">
+                  <Run Text="{Binding IpAddress}"/><Run Text=":"/><Run Text="{Binding Port}"/>
+                </TextBlock>
+                <TextBlock Text="{Binding Platform}" FontSize="11" Foreground="#585b70"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="2">
+                <TextBlock Text="{Binding SharedFileCount, StringFormat='{}{0} files'}"
+                           FontSize="12" Foreground="#a6adc8" HorizontalAlignment="Right"/>
+                <TextBlock Text="{Binding LastSeen}" FontSize="11" Foreground="#585b70"
+                           HorizontalAlignment="Right"/>
+              </StackPanel>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+
+    <!-- Peer actions -->
+    <StackPanel Grid.Row="2" Spacing="8" Margin="0,16,0,0">
+      <Button Content="Browse Peer Files" Command="{Binding BrowsePeerFilesCommand}"
+              HorizontalAlignment="Left" Padding="16,10" CornerRadius="8"
+              Background="#45475a" Foreground="#cdd6f4"/>
+      <TextBox Text="{Binding PeerFilesJson, Mode=OneWay}" IsReadOnly="True"
+               MaxHeight="200" AcceptsReturn="True" FontFamily="Consolas" FontSize="11"
+               Background="#181825" Foreground="#a6adc8" CornerRadius="8"
+               IsVisible="{Binding PeerFilesJson, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+               Watermark="Select a remote device and click Browse" Padding="12"/>
+    </StackPanel>
+  </Grid>
+</UserControl>

@@ -1,0 +1,95 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:CloudLocal.ViewModels"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
+             x:Class="CloudLocal.Views.StatsView"
+             x:DataType="vm:StatsViewModel">
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="32,28">
+    <!-- Header -->
+    <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,20">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="Stats" FontSize="26" FontWeight="Bold" Foreground="#cdd6f4"/>
+        <Button Content="Refresh" Command="{Binding RefreshCommand}"
+                Padding="12,6" CornerRadius="8" Background="#45475a" Foreground="#cdd6f4"
+                VerticalAlignment="Center" FontSize="12"/>
+      </StackPanel>
+      <TextBlock Text="Storage and transfer statistics" FontSize="13" Foreground="#6c7086"/>
+    </StackPanel>
+
+    <!-- Summary cards -->
+    <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,20">
+      <!-- Total Files -->
+      <Border Background="#1e1e2e" CornerRadius="12" Padding="24,20" Margin="0,0,12,12" MinWidth="180">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Total Files" FontSize="12" Foreground="#6c7086"/>
+          <TextBlock Text="{Binding TotalFiles}" FontSize="32" FontWeight="Bold" Foreground="#89b4fa"/>
+        </StackPanel>
+      </Border>
+
+      <!-- Total Size -->
+      <Border Background="#1e1e2e" CornerRadius="12" Padding="24,20" Margin="0,0,12,12" MinWidth="180">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Total Size" FontSize="12" Foreground="#6c7086"/>
+          <TextBlock Text="{Binding TotalSizeDisplay}" FontSize="32" FontWeight="Bold" Foreground="#a6e3a1"/>
+        </StackPanel>
+      </Border>
+
+      <!-- Transfers -->
+      <Border Background="#1e1e2e" CornerRadius="12" Padding="24,20" Margin="0,0,12,12" MinWidth="180">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Transfers" FontSize="12" Foreground="#6c7086"/>
+          <TextBlock Text="{Binding TotalTransfers}" FontSize="32" FontWeight="Bold" Foreground="#f9e2af"/>
+        </StackPanel>
+      </Border>
+
+      <!-- Completed -->
+      <Border Background="#1e1e2e" CornerRadius="12" Padding="24,20" Margin="0,0,12,12" MinWidth="180">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Completed" FontSize="12" Foreground="#6c7086"/>
+          <TextBlock Text="{Binding CompletedTransfers}" FontSize="32" FontWeight="Bold" Foreground="#a6e3a1"/>
+        </StackPanel>
+      </Border>
+
+      <!-- Failed -->
+      <Border Background="#1e1e2e" CornerRadius="12" Padding="24,20" Margin="0,0,12,12" MinWidth="180">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Failed" FontSize="12" Foreground="#6c7086"/>
+          <TextBlock Text="{Binding FailedTransfers}" FontSize="32" FontWeight="Bold" Foreground="#f38ba8"/>
+        </StackPanel>
+      </Border>
+    </WrapPanel>
+
+    <!-- Categories -->
+    <Border Grid.Row="2" Background="#1e1e2e" CornerRadius="12" Padding="20,16">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Text="By Category" FontSize="15" FontWeight="SemiBold"
+                   Foreground="#cdd6f4" Margin="0,0,0,12"/>
+        <ItemsControl ItemsSource="{Binding Categories}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:CategoryStatViewModel">
+              <Border Padding="12,10" Margin="0,2" CornerRadius="6" Background="#181825">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBlock Grid.Column="0" Text="{Binding Category}" FontSize="14"
+                             Foreground="#cdd6f4" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="1" Text="{Binding FileCount, StringFormat='{}{0} files'}"
+                             FontSize="12" Foreground="#a6adc8" Margin="0,0,20,0" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Column="2" Text="{Binding SizeDisplay}" FontSize="12"
+                             Foreground="#6c7086" FontFamily="Consolas" VerticalAlignment="Center"/>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </DockPanel>
+    </Border>
+
+    <!-- DB Path -->
+    <Border Grid.Row="3" Margin="0,12,0,0" Padding="12,8" Background="#181825" CornerRadius="8">
+      <TextBlock FontSize="11" Foreground="#585b70" FontFamily="Consolas"
+                 Text="{Binding DbPath, StringFormat='DB: {0}'}"/>
+    </Border>
+  </Grid>
+</UserControl>
