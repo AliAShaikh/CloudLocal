@@ -28,7 +28,6 @@
                 IsReadOnly="True"
                 Background="Transparent"
                 RowBackground="#1e1e2e"
-                AlternatingRowBackground="#181825"
                 HeadersVisibility="Column"
                 GridLinesVisibility="None"
                 BorderThickness="0"

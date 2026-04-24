@@ -1,6 +1,13 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using CloudLocal.Core.Data;
 using CloudLocal.Core.Models;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.EntityFrameworkCore;
@@ -185,6 +192,19 @@ public class TransferServer : IDisposable
                 Categories = categories,
             });
         });
+
+        // Simple HTML interface for easy phone-to-PC uploads via browser
+        _app.MapGet("/", () => Results.Content(
+            "<html><head><meta name='viewport' content='width=device-width, initial-scale=1'>" +
+            "<style>body{font-family:sans-serif; padding:20px; background:#1e1e2e; color:#cdd6f4;}" +
+            "button{padding:12px 20px; background:#89b4fa; border:none; border-radius:8px; color:#1e1e2e; font-weight:bold; margin-top:16px; width:100%;}" +
+            "input[type=file]{margin-top:16px; padding:12px; background:#313244; border-radius:8px; width:100%; box-sizing:border-box;}</style></head>" +
+            "<body><h2>☁ CloudLocal Upload</h2>" +
+            "<p>Select a file to send to your PC:</p>" +
+            "<form action='/api/upload' method='POST' enctype='multipart/form-data'>" +
+            "<input type='file' name='file' multiple />" +
+            "<button type='submit'>Upload to PC</button>" +
+            "</form></body></html>", "text/html"));
 
         await _app.StartAsync(ct);
     }

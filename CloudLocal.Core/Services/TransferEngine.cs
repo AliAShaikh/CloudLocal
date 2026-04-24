@@ -1,5 +1,11 @@
-using System.Net.Http.Handlers;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Net;
+using System.Net.Http;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using CloudLocal.Core.Models;
 
 namespace CloudLocal.Core.Services;
@@ -110,7 +116,7 @@ public class TransferEngine : IDisposable
             var fileStream = new FileStream(filePath, FileMode.Open, FileAccess.Read,
                 FileShare.Read, TransferBufferSize, useAsync: true);
 
-            var streamContent = new ProgressStreamContent(fileStream, TransferBufferSize, (sent) =>
+            var streamContent = new EngineProgressStreamContent(fileStream, TransferBufferSize, (sent) =>
             {
                 progress?.Report((sent, fileInfo.Length));
             });
@@ -136,13 +142,13 @@ public class TransferEngine : IDisposable
 /// <summary>
 /// A stream content wrapper that reports upload progress.
 /// </summary>
-internal class ProgressStreamContent : HttpContent
+internal class EngineProgressStreamContent : HttpContent
 {
     private readonly Stream _stream;
     private readonly int _bufferSize;
     private readonly Action<long> _onProgress;
 
-    public ProgressStreamContent(Stream stream, int bufferSize, Action<long> onProgress)
+    public EngineProgressStreamContent(Stream stream, int bufferSize, Action<long> onProgress)
     {
         _stream = stream;
         _bufferSize = bufferSize;

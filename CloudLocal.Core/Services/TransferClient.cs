@@ -1,4 +1,10 @@
+using System;
+using System.IO;
+using System.Net;
+using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Threading;
+using System.Threading.Tasks;
 using CloudLocal.Core.Data;
 using CloudLocal.Core.Models;
 
@@ -135,7 +141,7 @@ public class TransferClient : IDisposable
             var url = $"{peer.BaseUrl}/api/upload";
 
             await using var fileStream = fileInfo.OpenRead();
-            var streamContent = new ProgressStreamContent(fileStream, BufferSize, (transferred) =>
+            var streamContent = new ClientProgressStreamContent(fileStream, BufferSize, (transferred) =>
             {
                 record.BytesTransferred = transferred;
                 progress?.Report((transferred, fileInfo.Length));
@@ -197,13 +203,13 @@ public class TransferClient : IDisposable
 /// <summary>
 /// A stream content wrapper that reports upload progress.
 /// </summary>
-internal class ProgressStreamContent : StreamContent
+internal class ClientProgressStreamContent : StreamContent
 {
     private readonly Stream _innerStream;
     private readonly int _bufferSize;
     private readonly Action<long> _onProgress;
 
-    public ProgressStreamContent(Stream stream, int bufferSize, Action<long> onProgress)
+    public ClientProgressStreamContent(Stream stream, int bufferSize, Action<long> onProgress)
         : base(stream, bufferSize)
     {
         _innerStream = stream;

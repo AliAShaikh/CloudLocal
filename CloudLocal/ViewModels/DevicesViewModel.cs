@@ -71,7 +71,11 @@ public partial class DevicesViewModel : ViewModelBase
     [RelayCommand]
     private async Task BrowsePeerFilesAsync()
     {
-        if (SelectedDevice is null || SelectedDevice.IsLocal) return;
+        if (SelectedDevice is null)
+        {
+            PeerFilesJson = "Please select a device first.";
+            return;
+        }
         IsLoadingPeerFiles = true;
         PeerFilesJson = "";
         try
