@@ -15,24 +15,59 @@
     </StackPanel>
 
     <!-- Index controls -->
-    <Border Grid.Row="1" Background="#1e1e2e" CornerRadius="12" Padding="20,16" Margin="0,0,0,12">
+    <Border Grid.Row="1" Background="#1e1e2e" CornerRadius="12" Padding="20,16" Margin="0,0,0,12" DragDrop.AllowDrop="True">
       <StackPanel Spacing="10">
-        <TextBlock Text="Add to Index" FontSize="14" FontWeight="SemiBold" Foreground="#cdd6f4"/>
-        <TextBox Text="{Binding IndexPath}" Watermark="Enter file or directory path…"
-                 Background="#181825" Foreground="#cdd6f4" CornerRadius="8" Padding="12,10"
-                 FontFamily="Consolas" FontSize="13"/>
+        <TextBlock Text="Add to Index (Drag &amp; Drop Supported)" FontSize="14" FontWeight="SemiBold" Foreground="#cdd6f4"/>
+        
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <TextBox Grid.Column="0" Text="{Binding IndexPath}" Watermark="Enter file or directory path…"
+                   Background="#181825" Foreground="#cdd6f4" CornerRadius="8,0,0,8" Padding="12,10"
+                   FontFamily="Consolas" FontSize="13" Margin="0,0,2,0"/>
+          
+          <Button Grid.Column="1" Name="BrowseFileButton" ToolTip.Tip="Browse File"
+                  Padding="12,9" Background="#313244" Foreground="#cdd6f4" CornerRadius="0" Margin="0,0,2,0">
+            <PathIcon Data="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z" Width="16" Height="16"/>
+          </Button>
+
+          <Button Grid.Column="2" Name="BrowseFolderButton" ToolTip.Tip="Browse Directory"
+                  Padding="12,9" Background="#313244" Foreground="#cdd6f4" CornerRadius="0,8,8,0">
+            <PathIcon Data="M10 4H4C2.89 4 2 4.89 2 6V18A2 2 0 0 0 4 20H20A2 2 0 0 0 22 18V8C22 6.89 21.1 6 20 6H12L10 4Z" Width="16" Height="16"/>
+          </Button>
+        </Grid>
+
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <Button Content="Index File" Command="{Binding IndexFileCommand}"
+          <Button Command="{Binding IndexFileCommand}"
                   Padding="14,8" CornerRadius="8" Background="#89b4fa" Foreground="#1e1e2e"
-                  FontWeight="SemiBold"/>
-          <Button Content="Index Directory" Command="{Binding IndexDirectoryCommand}"
+                  FontWeight="SemiBold" ToolTip.Tip="Index File">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="M14 2H6A2 2 0 0 0 4 4V20A2 2 0 0 0 6 22H18A2 2 0 0 0 20 20V8L14 2M18 20H6V4H13V9H18V20M11 11V14H8V16H11V19H13V16H16V14H13V11H11Z" Width="16" Height="16"/>
+              <TextBlock Text="Index File" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Command="{Binding IndexDirectoryCommand}"
                   Padding="14,8" CornerRadius="8" Background="#a6e3a1" Foreground="#1e1e2e"
-                  FontWeight="SemiBold"/>
-          <Button Content="Refresh" Command="{Binding RefreshCommand}"
-                  Padding="14,8" CornerRadius="8" Background="#45475a" Foreground="#cdd6f4"/>
-          <Button Content="Remove Selected" Command="{Binding RemoveFileCommand}"
+                  FontWeight="SemiBold" ToolTip.Tip="Index Directory">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="M20 6H12L10 4H4A2 2 0 0 0 2 6V18A2 2 0 0 0 4 20H20A2 2 0 0 0 22 18V8A2 2 0 0 0 20 6M17 14H14V17H12V14H9V12H12V9H14V12H17V14Z" Width="16" Height="16"/>
+              <TextBlock Text="Index Directory" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Command="{Binding RefreshCommand}"
+                  Padding="14,8" CornerRadius="8" Background="#45475a" Foreground="#cdd6f4"
+                  ToolTip.Tip="Refresh List">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="M17.65 6.35C16.2 4.9 14.21 4 12 4C7.58 4 4.01 7.58 4.01 12C4.01 16.42 7.58 20 12 20C15.73 20 18.84 17.45 19.73 14H17.65C16.83 16.33 14.61 18 12 18C8.69 18 6 15.31 6 12C6 8.69 8.69 6 12 6C13.66 6 15.14 6.69 16.22 7.78L13 11H20V4L17.65 6.35Z" Width="16" Height="16"/>
+              <TextBlock Text="Refresh" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Command="{Binding RemoveFileCommand}"
                   Padding="14,8" CornerRadius="8" Background="#f38ba8" Foreground="#1e1e2e"
-                  FontWeight="SemiBold"/>
+                  FontWeight="SemiBold" ToolTip.Tip="Remove Selected">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="M9 3V4H4V6H5V19A2 2 0 0 0 7 21H17A2 2 0 0 0 19 19V6H20V4H15V3H9M7 6H17V19H7V6M9 8V17H11V8H9M13 8V17H15V8H13Z" Width="16" Height="16"/>
+              <TextBlock Text="Remove" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
         </StackPanel>
         <TextBlock Text="{Binding IndexStatus}" FontSize="12" Foreground="#a6adc8"/>
       </StackPanel>

@@ -114,6 +114,49 @@ public partial class FilesViewModel : ViewModelBase
         }
     }
 
+    public async Task IndexPathsAsync(System.Collections.Generic.IEnumerable<string> paths)
+    {
+        IsIndexing = true;
+        IndexStatus = "Indexing dropped items…";
+        int totalIndexed = 0;
+
+        try
+        {
+            var progress = new Progress<(int current, int total, string fileName)>(p =>
+            {
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                {
+                    IndexStatus = $"Indexing {p.current}/{p.total}: {p.fileName}";
+                });
+            });
+
+            foreach (var path in paths)
+            {
+                if (File.Exists(path))
+                {
+                    var result = await Task.Run(() => _services.Indexer.IndexFileAsync(path));
+                    if (result != null) totalIndexed++;
+                }
+                else if (Directory.Exists(path))
+                {
+                    var results = await Task.Run(() => _services.Indexer.IndexDirectoryAsync(path, progress));
+                    totalIndexed += results.Count;
+                }
+            }
+
+            IndexStatus = $"Indexed {totalIndexed} new file(s)";
+            await RefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            IndexStatus = $"Error: {ex.Message}";
+        }
+        finally
+        {
+            IsIndexing = false;
+        }
+    }
+
     [RelayCommand]
     private async Task RemoveFileAsync()
     {

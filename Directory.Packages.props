@@ -21,6 +21,7 @@
         <!-- EF Core + SQLite -->
         <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
         <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0" />
+        <PackageVersion Include="Swashbuckle.AspNetCore" Version="7.2.0" />
 
         <PackageVersion Include="Xamarin.AndroidX.Core.SplashScreen" Version="1.0.1.15" />
     </ItemGroup>

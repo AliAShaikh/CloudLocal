@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -55,7 +56,16 @@ public class TransferServer : IDisposable
             options.MultipartBodyLengthLimit = MaxRequestBodySize;
         });
 
+        builder.Services.AddEndpointsApiExplorer();
+        builder.Services.AddSwaggerGen();
+
         _app = builder.Build();
+
+        _app.UseSwagger();
+        _app.UseSwaggerUI(c =>
+        {
+            c.SwaggerEndpoint("/swagger/v1/swagger.json", "CloudLocal API v1");
+        });
 
         // --- Minimal API endpoints ---
 
@@ -98,6 +108,50 @@ public class TransferServer : IDisposable
                 return Results.NotFound(new { Error = "File not found" });
 
             return Results.File(file.FilePath, file.MimeType, file.FileName, enableRangeProcessing: true);
+        });
+
+        // Download multiple files as a ZIP archive
+        _app.MapPost("/api/download-multiple", async (HttpRequest request) =>
+        {
+            var ids = await request.ReadFromJsonAsync<List<Guid>>();
+            if (ids is null || ids.Count == 0)
+                return Results.BadRequest(new { Error = "No files selected" });
+
+            var files = await _db.SharedFiles
+                .Where(f => ids.Contains(f.Id) && f.IsAvailable)
+                .ToListAsync();
+
+            if (files.Count == 0)
+                return Results.NotFound(new { Error = "No valid files found" });
+
+            request.HttpContext.Response.ContentType = "application/zip";
+            request.HttpContext.Response.Headers.Append("Content-Disposition", "attachment; filename=\"CloudLocal_Download.zip\"");
+
+            using (var archive = new ZipArchive(request.HttpContext.Response.BodyWriter.AsStream(), ZipArchiveMode.Create))
+            {
+                var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var file in files)
+                {
+                    if (!File.Exists(file.FilePath)) continue;
+                    
+                    var entryName = file.FileName;
+                    int counter = 1;
+                    while (!names.Add(entryName))
+                    {
+                        var ext = Path.GetExtension(file.FileName);
+                        var baseName = Path.GetFileNameWithoutExtension(file.FileName);
+                        entryName = $"{baseName} ({counter}){ext}";
+                        counter++;
+                    }
+
+                    var entry = archive.CreateEntry(entryName, CompressionLevel.Optimal);
+                    using var entryStream = entry.Open();
+                    using var fileStream = File.OpenRead(file.FilePath);
+                    await fileStream.CopyToAsync(entryStream);
+                }
+            }
+
+            return Results.Empty;
         });
 
         // Upload a file
@@ -164,7 +218,7 @@ public class TransferServer : IDisposable
             }
 
             return Results.Ok(new { Success = true, Files = uploaded });
-        });
+        }).DisableAntiforgery();
 
         // Get transfer history
         _app.MapGet("/api/transfers", async () =>
@@ -193,18 +247,16 @@ public class TransferServer : IDisposable
             });
         });
 
-        // Simple HTML interface for easy phone-to-PC uploads via browser
-        _app.MapGet("/", () => Results.Content(
-            "<html><head><meta name='viewport' content='width=device-width, initial-scale=1'>" +
-            "<style>body{font-family:sans-serif; padding:20px; background:#1e1e2e; color:#cdd6f4;}" +
-            "button{padding:12px 20px; background:#89b4fa; border:none; border-radius:8px; color:#1e1e2e; font-weight:bold; margin-top:16px; width:100%;}" +
-            "input[type=file]{margin-top:16px; padding:12px; background:#313244; border-radius:8px; width:100%; box-sizing:border-box;}</style></head>" +
-            "<body><h2>☁ CloudLocal Upload</h2>" +
-            "<p>Select a file to send to your PC:</p>" +
-            "<form action='/api/upload' method='POST' enctype='multipart/form-data'>" +
-            "<input type='file' name='file' multiple />" +
-            "<button type='submit'>Upload to PC</button>" +
-            "</form></body></html>", "text/html"));
+        // Modern HTML interface for easy phone-to-PC file transfers
+        _app.MapGet("/", async () =>
+        {
+            var assembly = typeof(TransferServer).Assembly;
+            using var stream = assembly.GetManifestResourceStream("CloudLocal.Core.Web.index.html");
+            if (stream == null) return Results.NotFound("index.html not found in embedded resources.");
+            using var reader = new System.IO.StreamReader(stream);
+            var html = await reader.ReadToEndAsync();
+            return Results.Content(html, "text/html");
+        });
 
         await _app.StartAsync(ct);
     }
